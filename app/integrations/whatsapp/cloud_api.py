@@ -1,18 +1,11 @@
-from dataclasses import dataclass
-
 import httpx
 
 from app.core.config import get_settings
-
-
-@dataclass(frozen=True)
-class CloudApiSendResult:
-    provider_message_id: str
-    status: str
+from app.integrations.whatsapp.base import WhatsappSendResult
 
 
 class WhatsappCloudApiProvider:
-    async def send_text(self, to: str, text: str) -> CloudApiSendResult:
+    async def send_text(self, to: str, text: str) -> WhatsappSendResult:
         settings = get_settings()
         if not settings.whatsapp_access_token or not settings.whatsapp_phone_number_id:
             raise RuntimeError("WhatsApp Cloud API credentials are not configured")
@@ -34,4 +27,4 @@ class WhatsappCloudApiProvider:
             response.raise_for_status()
             payload = response.json()
         message_id = payload["messages"][0]["id"]
-        return CloudApiSendResult(provider_message_id=message_id, status="accepted")
+        return WhatsappSendResult(provider_message_id=message_id, status="accepted")

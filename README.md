@@ -108,7 +108,7 @@ Run checks:
 
 ## Current verification
 
-The implemented test suite currently contains 19 passing tests covering health,
+The implemented test suite currently contains 21 passing tests covering health,
 WhatsApp signatures and synthetic payloads, fake WhatsApp delivery, location
 privacy/schema, availability validation, meetup state rules, routing, offer
 calculation, and Groups API capability gating.
@@ -123,7 +123,15 @@ PostGIS are not running, `/health/ready` returns `503` even though
 ## Provider and operational notes
 
 - WhatsApp defaults to the fake provider for local development.
-- Real WhatsApp Cloud API credentials are read from environment variables.
+- To receive Meta webhooks, configure `WHATSAPP_VERIFY_TOKEN` and
+  `WHATSAPP_APP_SECRET`, then use
+  `https://<your-public-host>/api/v1/webhooks/whatsapp` as the callback URL.
+  The GET verification challenge is returned as plain text and POST requests
+  are rejected unless their `X-Hub-Signature-256` matches the configured app
+  secret.
+- Set `WHATSAPP_PROVIDER=cloud`, `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_API_VERSION` to send replies through
+  the WhatsApp Cloud API. Keep `WHATSAPP_PROVIDER=fake` for local development.
 - WhatsApp Groups API creation is blocked unless both the feature flag and
   confirmed OBA eligibility are enabled.
 - Routing defaults to the fake provider; no real route estimates are implied.

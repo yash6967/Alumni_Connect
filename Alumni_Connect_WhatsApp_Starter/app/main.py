@@ -19,7 +19,7 @@ GRAPH_API_VERSION = os.getenv("WHATSAPP_GRAPH_API_VERSION", "vXX.0")
 async def health():
     return {"status": "ok"}
 
-@app.get("/webhook")
+@app.get("/api/v1/webhooks/whatsapp")
 async def verify_webhook(
     mode: str | None = Query(None, alias="hub.mode"),
     verify_token: str | None = Query(None, alias="hub.verify_token"),
@@ -30,9 +30,7 @@ async def verify_webhook(
     raise HTTPException(status_code=403, detail="Webhook verification failed")
 
 def valid_signature(body: bytes, signature: str | None) -> bool:
-    if not APP_SECRET:  # convenient for initial local testing; set before production
-        return True
-    if not signature or not signature.startswith("sha256="):
+    if not APP_SECRET or not signature or not signature.startswith("sha256="):
         return False
     expected = "sha256=" + hmac.new(APP_SECRET.encode(), body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature)

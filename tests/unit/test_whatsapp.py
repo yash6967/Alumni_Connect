@@ -1,8 +1,18 @@
 import hashlib
 import hmac
 
-from app.api.v1.webhooks_whatsapp import extract_message, verify_signature
+from fastapi.testclient import TestClient
+
+from app.api.v1 import webhooks_whatsapp
+from app.api.v1.webhooks_whatsapp import (
+    create_whatsapp_provider,
+    extract_message,
+    verify_signature,
+)
+from app.core.config import Settings
+from app.integrations.whatsapp.cloud_api import WhatsappCloudApiProvider
 from app.integrations.whatsapp.fake import FakeWhatsappProvider
+from app.main import app
 
 
 def test_verify_signature_accepts_valid_signature() -> None:
@@ -14,8 +24,38 @@ def test_verify_signature_accepts_valid_signature() -> None:
     assert not verify_signature(body, "sha256=invalid", app_secret)
 
 
-def test_verify_signature_is_disabled_for_fake_local_configuration() -> None:
-    assert verify_signature(b"{}", None, "")
+def test_verify_signature_rejects_missing_secret() -> None:
+    assert not verify_signature(b"{}", None, "")
+    assert not verify_signature(b"{}", "sha256=anything", "")
+
+
+def test_webhook_verification_uses_meta_query_names_and_plain_text(
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr(
+        webhooks_whatsapp,
+        "get_settings",
+        lambda: Settings(whatsapp_verify_token="verify-token"),
+    )
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/v1/webhooks/whatsapp",
+            params={
+                "hub.mode": "subscribe",
+                "hub.verify_token": "verify-token",
+                "hub.challenge": "001234",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.text == "001234"
+    assert response.headers["content-type"].startswith("text/plain")
+
+
+def test_create_whatsapp_provider_selects_configured_provider() -> None:
+    assert isinstance(create_whatsapp_provider("fake"), FakeWhatsappProvider)
+    assert isinstance(create_whatsapp_provider("cloud"), WhatsappCloudApiProvider)
 
 
 def test_extract_message_supports_meta_text_payload() -> None:

@@ -1,10 +1,4 @@
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class WhatsappSendResult:
-    provider_message_id: str
-    status: str
+from app.integrations.whatsapp.base import WhatsappSendResult
 
 
 class FakeWhatsappProvider:
