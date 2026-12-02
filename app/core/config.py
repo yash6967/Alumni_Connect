@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     default_institute_timezone: str = "Asia/Kolkata"
     location_default_ttl_hours: int = 24
     location_max_ttl_hours: int = 168
+    whatsapp_provider: str = "fake"
+    whatsapp_app_secret: str = ""
+    whatsapp_verify_token: str = ""
+    whatsapp_groups_enabled: bool = False
+    routing_provider: str = "fake"
+    whatsapp_access_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_version: str = "v22.0"
+    whatsapp_oba_confirmed: bool = False
 
 
 @lru_cache
